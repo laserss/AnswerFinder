@@ -56,14 +56,14 @@ class OverlayWindow:
         with self._lock:
             self._queue.append(('show', answer, question, matched_by))
         if self._root:
-            self._root.event_generate('<<Update>>', when='tail')
+            self._root.after(0, self._process_queue)
 
     def hide(self):
         """隐藏窗口。"""
         with self._lock:
             self._queue.append(('hide',))
         if self._root:
-            self._root.event_generate('<<Update>>', when='tail')
+            self._root.after(0, self._process_queue)
 
     def show_not_found(self, query: str = ''):
         """显示"未找到"提示。"""
@@ -142,8 +142,14 @@ class OverlayWindow:
         )
         self._lbl_meta.pack(fill='x')
 
-        # 绑定自定义更新事件
-        root.bind('<<Update>>', self._process_queue)
+        # 启动队列轮询（兜底，处理 after(0) 之前入队的消息）
+        root.after(50, self._poll_queue)
+
+    def _poll_queue(self):
+        """定期轮询队列（兜底机制），每 50ms 运行一次。"""
+        self._process_queue()
+        if self._root:
+            self._root.after(50, self._poll_queue)
 
     def _process_queue(self, _event=None):
         with self._lock:
@@ -180,7 +186,8 @@ class OverlayWindow:
 
         # 显示
         self._root.deiconify()
-        self._root.update_idletasks()
+        self._root.lift()
+        self._root.update()
 
         # 设置自动隐藏
         if CONFIG['auto_hide_sec'] > 0:

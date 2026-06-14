@@ -1,0 +1,13 @@
+# requirements.txt —— 依赖清单
+# 安装命令：pip install -r requirements.txt
+
+openpyxl>=3.1.0       # 读取 xlsx 题库文件
+pyperclip>=1.8.0      # 剪贴板读取（备用方案）
+
+# Windows 可选（更稳定的剪贴板读取）：
+# pip install pywin32
+# 安装后剪贴板读取自动切换为 win32clipboard
+
+# 注意：tkinter 是 Python 标准库自带，无需安装
+# 如果提示 tkinter 缺失，执行：
+# Windows: 重装 Python 时勾选 tcl/tk 选项
